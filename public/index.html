@@ -84,6 +84,7 @@
   .live-tag { padding: 2px 8px; border-radius: 4px; font-weight: 800; font-size: 10px; text-transform: uppercase; margin-right: 10px; }
   .tag-win { background: var(--green); color: #000; }
   .tag-lose { background: var(--red); color: #fff; }
+  .tag-manual { background: var(--gold); color: #000; border: 1px solid #fff; }
   .game-name { color: var(--cyan); font-weight: 700; min-width: 80px; }
   .record-time { color: var(--muted); font-size: 11px; }
 
@@ -214,12 +215,14 @@
     <div class="nav-link" onclick="navigate('leaderboard')">🏆 <span>Leaderboard</span></div>
 
     <div class="nav-link" onclick="navigate('about')">ℹ️ <span>About</span></div>
-    <div class="nav-link" id="nav-profile-link" onclick="navigate('profile')" style="display:none;">👤 <span>Profile</span></div>
+    <div class="nav-link" id="nav-profile-link" onclick="navigate('profile')">👤 <span>Profile</span></div>
     <div class="nav-link" onclick="navigate('live')">📡 <span>Live Data</span></div>
-    <div class="nav-link" id="nav-auth-link" onclick="navigate('auth')">Login</div>
-    <div class="nav-link" id="nav-logout-btn" onclick="logout()" style="display:none;">Logout</div>
+    <div style="margin-left:15px; display:flex; align-items:center; gap:8px; background:rgba(255,255,255,0.05); padding:4px 12px; border-radius:20px; border:1px solid var(--purple);">
+      <span style="font-size:11px; color:var(--muted); font-weight:800;">PLAYER:</span>
+      <input id="nav-user-input" type="text" value="Guest" style="width:100px; background:transparent; border:none; color:var(--cyan); font-weight:800; padding:0; box-shadow:none;" onchange="state.user=this.value; toast('Playing as '+this.value, 'success')">
+    </div>
   </div>
-  <div id="nav-coins">🪙 <span id="coins-num">0</span></div>
+  <div id="nav-coins" style="display: flex;">🪙 <span id="coins-num">1000</span></div>
 </nav>
 
 <!-- ═══════════════ HOME ═══════════════ -->
@@ -376,26 +379,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-roulette" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged on every spin. Use below to add a manual / physical entry.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Use this to record physical spins or cash bets not auto-logged.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-roulette-name" placeholder="username"></div>
+            <div><label>Player Name</label><input id="me-roulette-name" placeholder="Name/Roll No"></div>
             <div><label>Result</label><select id="me-roulette-result"><option value="1">Win</option><option value="-1">Loss</option></select></div>
-            <div><label>Coins Δ</label><input id="me-roulette-delta" type="number" placeholder="20" min="1"></div>
+            <div><label>Coins Δ</label><input id="me-roulette-delta" type="number" placeholder="10"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('roulette')">+ Record Entry</button>
-          <div id="sp-last-roulette" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-roulette-detail" placeholder="e.g. Cash Bet, Special Bonus..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('roulette')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-roulette" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-roulette" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-roulette" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-roulette" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-roulette" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Roulette Rankings</h4>
         <div id="sp-lb-roulette" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -410,26 +416,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-wheel" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged on every spin. Use below for manual entries.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Record physical wheel spins or manual rewards.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-wheel-name" placeholder="username"></div>
+            <div><label>Player Name</label><input id="me-wheel-name" placeholder="Name/Roll No"></div>
             <div><label>Result</label><select id="me-wheel-result"><option value="1">Win</option><option value="-1">Loss</option></select></div>
-            <div><label>Coins Δ</label><input id="me-wheel-delta" type="number" placeholder="20" min="1"></div>
+            <div><label>Coins Δ</label><input id="me-wheel-delta" type="number" placeholder="10"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('wheel')">+ Record Entry</button>
-          <div id="sp-last-wheel" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-wheel-detail" placeholder="e.g. Jackpots, Bonuses..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('wheel')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-wheel" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-wheel" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-wheel" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-wheel" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-wheel" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Wheel Rankings</h4>
         <div id="sp-lb-wheel" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -451,26 +460,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-pong" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged when match ends. Use below for manual entries.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Record physical Pong matches or manual rewards.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-pong-name" placeholder="username"></div>
+            <div><label>Player Name</label><input id="me-pong-name" placeholder="Name/Roll No"></div>
             <div><label>Result</label><select id="me-pong-result"><option value="1">Win</option><option value="-1">Loss</option></select></div>
-            <div><label>Coins Δ</label><input id="me-pong-delta" type="number" placeholder="30" min="1"></div>
+            <div><label>Coins Δ</label><input id="me-pong-delta" type="number" placeholder="30"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('pong')">+ Record Entry</button>
-          <div id="sp-last-pong" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-pong-detail" placeholder="e.g. Winner vs CPU, Special prize..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('pong')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-pong" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-pong" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-pong" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-pong" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-pong" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Pong Rankings</h4>
         <div id="sp-lb-pong" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -492,26 +504,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-ultimatum" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged after each proposal. Use below for manual entries.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Record physical ultimatum splits or manual rewards.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-ultimatum-name" placeholder="username"></div>
+            <div><label>Player Name</label><input id="me-ultimatum-name" placeholder="Name/Roll No"></div>
             <div><label>Result</label><select id="me-ultimatum-result"><option value="1">Win</option><option value="-1">Loss</option></select></div>
-            <div><label>Coins Δ</label><input id="me-ultimatum-delta" type="number" placeholder="25" min="1"></div>
+            <div><label>Coins Δ</label><input id="me-ultimatum-delta" type="number" placeholder="25"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('ultimatum')">+ Record Entry</button>
-          <div id="sp-last-ultimatum" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-ultimatum-detail" placeholder="e.g. Split successful, Special prize..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('ultimatum')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-ultimatum" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-ultimatum" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-ultimatum" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-ultimatum" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-ultimatum" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Ultimatum Rankings</h4>
         <div id="sp-lb-ultimatum" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -531,26 +546,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-prun" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged when you crash. Use below for manual entries.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Record physical P-Run sessions or manual scores.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-prun-name" placeholder="username"></div>
-            <div><label>Score</label><input id="me-prun-score" type="number" placeholder="120" min="0"></div>
-            <div><label>Coins Δ</label><input id="me-prun-delta" type="number" placeholder="10" min="1"></div>
+            <div><label>Player Name</label><input id="me-prun-name" placeholder="Name/Roll No"></div>
+            <div><label>Score</label><input id="me-prun-score" type="number" placeholder="Score"></div>
+            <div><label>Coins Δ</label><input id="me-prun-delta" type="number" placeholder="10"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('prun')">+ Record Entry</button>
-          <div id="sp-last-prun" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-prun-detail" placeholder="e.g. Marathon run, Special prize..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('prun')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-prun" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-prun" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-prun" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-prun" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-prun" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 P-Run Rankings</h4>
         <div id="sp-lb-prun" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -566,26 +584,29 @@
     </div>
     <div class="game-sub-panels">
       <div id="sp-entry-bp" class="sub-panel">
-        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Game Entry</h4>
-        <div class="entry-form">
-          <div class="entry-note">Auto-logged on every play. Use below for manual entries.</div>
+        <h4 style="color:var(--cyan); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📝 Manual Record (Admin)</h4>
+        <div class="entry-form" style="border-color: var(--gold);">
+          <div class="entry-note">Record physical One BP plays or manual rewards.</div>
           <div class="entry-row">
-            <div><label>Player</label><input id="me-bp-name" placeholder="username"></div>
+            <div><label>Player Name</label><input id="me-bp-name" placeholder="Name/Roll No"></div>
             <div><label>Result</label><select id="me-bp-result"><option value="1">Win</option><option value="-1">Loss</option></select></div>
-            <div><label>Coins Δ</label><input id="me-bp-delta" type="number" placeholder="10" min="1"></div>
+            <div><label>Coins Δ</label><input id="me-bp-delta" type="number" placeholder="10"></div>
           </div>
-          <button class="btn btn-primary" style="padding:8px 20px;font-size:12px;" onclick="submitManualEntry('bp')">+ Record Entry</button>
-          <div id="sp-last-bp" style="margin-top:10px;font-size:13px;"></div>
+          <div class="entry-row" style="margin-bottom:15px;">
+            <div style="flex:2;"><label>Note / Detail</label><input id="me-bp-detail" placeholder="e.g. Card draw successful, Special prize..."></div>
+          </div>
+          <button class="btn btn-gold" style="padding:10px 25px; font-size:13px;" onclick="submitManualEntry('bp')">➕ RECORD MANUAL ENTRY</button>
+          <div id="sp-last-bp" style="margin-top:10px; font-weight:700;"></div>
         </div>
       </div>
       
       <div id="sp-live-bp" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Live Records</h4>
-        <div id="sp-live-list-bp" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
+        <h4 style="color:var(--purple); margin-bottom:10px; font-size:14px; text-transform:uppercase;">📡 Game Session Feed</h4>
+        <div id="sp-live-list-bp" style="max-height:250px; overflow-y:auto; border: 1px solid rgba(255,255,255,0.05); border-radius: 8px;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
       
       <div id="sp-points-bp" class="sub-panel" style="margin-top:20px;">
-        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 Game Points</h4>
+        <h4 style="color:var(--gold); margin-bottom:10px; font-size:14px; text-transform:uppercase;">🏆 One BP Rankings</h4>
         <div id="sp-lb-bp" style="max-height:220px;overflow-y:auto;"><div style="text-align:center;padding:20px;color:var(--muted);">Loading...</div></div>
       </div>
     </div>
@@ -734,7 +755,8 @@ window.onerror = function(msg, url, line) {
 };
 
 // ─── STATE ─────────────────────────────────────────────────────────────────
-let state = { loggedIn: false, user: null, coins: 0 };
+// ─── STATE ─────────────────────────────────────────────────────────────────
+let state = { loggedIn: false, user: 'Guest', coins: 1000 };
 let currentPage = 'home';
 let rBetType = 'red', rBetAmt = 10;
 let rSpin = false, wSpin = false;
@@ -879,7 +901,6 @@ function adjBet(d) {
 
 async function doSpin() {
   if (rSpin) return;
-  if (!state.loggedIn) { toast('Please log in to play!', 'error'); navigate('auth'); return; }
   rBetAmt = parseInt(document.getElementById('bet-val').value) || 10;
   if (rBetAmt > state.coins) { toast('Not enough coins!', 'error'); return; }
   rSpin = true;
@@ -943,7 +964,6 @@ function drawWheel(angle) {
 
 async function doWheel() {
   if(wSpin) return;
-  if(!state.loggedIn){toast('Please log in!','error');navigate('auth');return;}
   if(state.coins<10){toast('Need 10 🪙 to spin!','error');return;}
   wSpin=true; document.getElementById('wheel-btn').disabled=true;
   const totalSpin=5*2*Math.PI+Math.random()*2*Math.PI;
@@ -1022,7 +1042,6 @@ async function checkPongWin(){
 }
 
 function pongStart(){
-  if(!state.loggedIn){toast('Please log in!','error');navigate('auth');return;}
   if(pRunning) return;
   initPongEvents(); pRunning=true;
   document.getElementById('pong-start').disabled=true;
@@ -1056,7 +1075,6 @@ function adjOffer(d){
   el.value=Math.max(0,Math.min(50,(parseInt(el.value)||0)+d));
 }
 async function doUltimatum(){
-  if(!state.loggedIn){toast('Please log in!','error');navigate('auth');return;}
   if(state.coins<10){toast('Need 10 🪙 to play!','error');return;}
   const offer = parseInt(document.getElementById('u-offer').value)||0;
   document.getElementById('ult-btn').disabled=true;
@@ -1131,7 +1149,6 @@ async function finishPrun(){
 }
 
 function prunStart(){
-  if(!state.loggedIn){toast('Please log in!','error');navigate('auth');return;}
   if(state.coins<5){toast('Need 5 🪙!','error');return;}
   if(prunRunning) return;
   initPrunEvents(); prunRunning=true; prunScore=0; prunY=160; prunVy=0; prunObs=[];
@@ -1144,7 +1161,6 @@ function prunStart(){
 let bpSpin=false;
 async function doBP(){
   if(bpSpin) return;
-  if(!state.loggedIn){toast('Please log in!','error');navigate('auth');return;}
   if(state.coins<10){toast('Need 10 🪙 to play!','error');return;}
   bpSpin=true; document.getElementById('bp-btn').disabled=true;
   document.getElementById('bp-msg').textContent='Drawing card...';
@@ -1179,14 +1195,15 @@ async function loadGameLive(game) {
     }
     el.innerHTML = records.map(r => `
       <div class="sp-record">
-        <div style="display:flex;align-items:center;gap:10px;">
+        <div style="display:flex;align-items:center;gap:6px; flex-wrap: wrap;">
           <span class="live-tag ${r.won?'tag-win':'tag-lose'}">${r.won?'WIN':'LOSS'}</span>
-          <span style="font-weight:700;">${sanitize(r.username)}</span>
+          ${r.extra && r.extra.manual ? '<span class="live-tag tag-manual">MANUAL</span>' : ''}
+          <span style="font-weight:700; color:var(--cyan);">${sanitize(r.username)}</span>
           <span style="font-size:11px;color:var(--muted);">${sanitize(r.detail||'')}</span>
         </div>
-        <div style="text-align:right;">
+        <div style="text-align:right; min-width: 80px;">
           <div style="font-weight:800;color:${r.delta>0?'var(--green)':'var(--red)'};">${r.delta>0?'+':''}${r.delta} 🪙</div>
-          <div style="font-size:11px;color:var(--muted);">${new Date(r.at).toLocaleTimeString()}</div>
+          <div style="font-size:10px;color:var(--muted);">${new Date(r.at).toLocaleString('en-IN', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
         </div>
       </div>`).join('');
   } catch(e) {
@@ -1221,20 +1238,25 @@ async function submitManualEntry(game) {
   const deltaEl = document.getElementById('me-' + game + '-delta');
   const scoreEl = document.getElementById('me-' + game + '-score');
   const resEl   = document.getElementById('me-' + game + '-result');
+  const detEl   = document.getElementById('me-' + game + '-detail');
   const lastEl  = document.getElementById('sp-last-' + game);
   const username = nameEl ? nameEl.value.trim() : '';
   const delta    = parseInt(deltaEl ? deltaEl.value : 0) || 0;
   const score    = scoreEl ? (parseInt(scoreEl.value) || 0) : 0;
   const sign     = resEl ? parseInt(resEl.value) : 1;
+  const detail   = detEl ? detEl.value.trim() : 'Manual Entry';
   const finalDelta = sign * Math.abs(delta);
+  
   if (!username) { toast('Enter a player name', 'error'); return; }
   if (!delta && game !== 'prun') { toast('Enter coins Δ', 'error'); return; }
+  
   try {
-    const r = await apiFetch('/api/game/manual-entry', 'POST', { game, username, delta: finalDelta, score });
+    const r = await apiFetch('/api/game/manual-entry', 'POST', { game, username, delta: finalDelta, score, detail });
     if (r.error) { toast(r.error, 'error'); return; }
     if (nameEl) nameEl.value = '';
     if (deltaEl) deltaEl.value = '';
     if (scoreEl) scoreEl.value = '';
+    if (detEl) detEl.value = '';
     if (lastEl) lastEl.innerHTML = `<span style="color:var(--green);">✅ Recorded: <strong>${sanitize(username)}</strong> ${finalDelta>=0?'+':''}${finalDelta} 🪙</span>`;
     toast('Entry recorded!', 'success');
     loadGameLive(game);
@@ -1295,22 +1317,37 @@ async function loadLeaderboard(){
 }
 
 // ─── PROFILE ─────────────────────────────────────────────────────────────────
+async function refreshRealTime() {
+  if(currentPage === 'live') loadLiveFeed();
+  if(currentPage === 'leaderboard') loadLeaderboard();
+  if(currentPage === 'profile') loadProfile();
+  
+  if(!state.loggedIn) return;
+  try {
+    const r=await apiFetch('/api/auth/me','GET',null);
+    if(!r.error && r.loggedIn) setLoggedIn(r.user.username, r.user.coins);
+  } catch {}
+}
+
 async function loadProfile(){
-  if(!state.loggedIn){navigate('auth');return;}
   const profName = document.getElementById('prof-name');
   if(!profName) return;
-  const [me, lb] = await Promise.all([
-    apiFetch('/api/auth/me','GET',null),
-    apiFetch('/api/leaderboard','GET',null)
-  ]);
-  if(me.error) return;
-  document.getElementById('prof-avatar').textContent = me.user.username[0].toUpperCase();
-  document.getElementById('prof-name').textContent = me.user.username;
-  document.getElementById('prof-coins').textContent = me.user.coins + ' 🪙';
-  const entry = lb.leaderboard?.find(e=>e.username===me.user.username);
-  document.getElementById('prof-games').textContent = entry?.gamesPlayed || 0;
-  document.getElementById('prof-wins').textContent = entry?.totalWins || 0;
+  
+  // Update with current state first
+  document.getElementById('prof-avatar').textContent = (state.user || 'G')[0].toUpperCase();
+  document.getElementById('prof-name').textContent = state.user;
+  document.getElementById('prof-coins').textContent = state.coins + ' 🪙';
+  
+  // Try to get leaderboard stats
+  try {
+    const lb = await apiFetch('/api/leaderboard','GET',null);
+    const entry = lb.leaderboard?.find(e=>e.username===state.user);
+    document.getElementById('prof-games').textContent = entry?.gamesPlayed || 0;
+    document.getElementById('prof-wins').textContent = entry?.totalWins || 0;
+  } catch(e) {}
 }
+
+setInterval(refreshRealTime, 10000);
 
 // ─── UTILS ───────────────────────────────────────────────────────────────────
 function sanitize(str){ const d=document.createElement('div');d.textContent=str;return d.innerHTML; }
@@ -1320,19 +1357,6 @@ function toast(msg, type='success'){
   document.body.appendChild(el); setTimeout(()=>el.remove(),3200);
 }
 
-// ─── INIT & REAL-TIME ────────────────────────────────────────────────────────────
-async function refreshRealTime() {
-  if(currentPage === 'live') loadLiveFeed();
-  if(!state.loggedIn) return;
-  try {
-    const r=await apiFetch('/api/auth/me','GET',null);
-    if(!r.error) setLoggedIn(r.username, r.coins);
-    if(currentPage === 'leaderboard') loadLeaderboard();
-    if(currentPage === 'profile') loadProfile();
-  } catch {}
-}
-
-setInterval(refreshRealTime, 3000);
 
 // ─── LIVE DATA HELPERS ──────────────────────────────────────────────────────
 async function loadLiveFeed() {
@@ -1347,32 +1371,23 @@ async function loadLiveFeed() {
       return;
     }
     
-    // Combine all records into one chronological list
-    let allRecords = [];
+    const records = data.records || [];
     const gameNames = { roulette: 'Roulette', wheel: 'Wheel', pong: 'Pong', ultimatum: 'Ultimatum', prun: 'P-Run', bp: 'One BP' };
     
-    for (const gameKey in data) {
-      data[gameKey].forEach(r => {
-        allRecords.push({ ...r, gameName: gameNames[gameKey] || gameKey });
-      });
-    }
-    
-    allRecords.sort((a, b) => new Date(b.at) - new Date(a.at));
-    allRecords = allRecords.slice(0, 40); // Top 40 recent
-
-    if (allRecords.length === 0) {
+    if (records.length === 0) {
       feedList.innerHTML = '<div style="text-align:center; padding:40px; color:var(--muted);">No records yet. Start playing!</div>';
     } else {
-      feedList.innerHTML = allRecords.map(r => `
-        <div class="live-record-card">
-          <div style="display:flex; align-items:center;">
+      feedList.innerHTML = records.map(r => `
+        <div class="live-record-card" style="${r.extra && r.extra.manual ? 'border-left-color: var(--gold); background: rgba(255,207,0,0.03);' : ''}">
+          <div style="display:flex; align-items:center; gap: 8px; flex-wrap: wrap;">
             <span class="live-tag ${r.won ? 'tag-win' : 'tag-lose'}">${r.won ? 'WIN' : 'LOSS'}</span>
-            <span class="game-name">${r.gameName}</span>
-            <span style="font-weight:600;">${sanitize(r.username)}</span>
+            ${r.extra && r.extra.manual ? '<span class="live-tag tag-manual">MANUAL</span>' : ''}
+            <span class="game-name" style="min-width: 70px;">${gameNames[r.game] || r.game}</span>
+            <span style="font-weight:600; color: var(--cyan);">${sanitize(r.username)}</span>
           </div>
-          <div style="text-align:right;">
+          <div style="text-align:right; min-width: 100px;">
             <div style="font-weight:800; color:${r.delta > 0 ? 'var(--green)' : 'var(--red)'};">${r.delta > 0 ? '+' : ''}${r.delta} 🪙</div>
-            <div class="record-time">${new Date(r.at).toLocaleTimeString()}</div>
+            <div class="record-time">${new Date(r.at).toLocaleString('en-IN', { hour:'2-digit', minute:'2-digit', day:'numeric', month:'short' })}</div>
           </div>
         </div>
       `).join('');
@@ -1381,10 +1396,10 @@ async function loadLiveFeed() {
     // Per-game stats summary
     let statsHtml = '';
     for (const gameKey in gameNames) {
-      const records = data[gameKey] || [];
-      const totalPlayed = records.length;
-      const wins = records.filter(r => r.won).length;
-      const totalCoins = records.reduce((sum, r) => sum + (r.delta > 0 ? r.delta : 0), 0);
+      const gRecords = records.filter(r => r.game === gameKey);
+      const totalPlayed = gRecords.length;
+      const wins = gRecords.filter(r => r.won).length;
+      const totalCoins = gRecords.reduce((sum, r) => sum + (r.delta > 0 ? r.delta : 0), 0);
       
       statsHtml += `
         <div style="background:rgba(0,0,0,0.3); border:1px solid rgba(5,217,232,0.2); border-radius:var(--radius-sm); padding:12px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center;">

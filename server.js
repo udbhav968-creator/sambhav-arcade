@@ -31,8 +31,8 @@ app.use(cors({ origin: false }));
 
 // Rate limiting
 const generalLimiter = rateLimit({ windowMs: 15*60*1000, max: 300, message: { error: 'Too many requests' } });
-const authLimiter    = rateLimit({ windowMs: 15*60*1000, max: 20,  message: { error: 'Too many auth attempts' } });
-const gameLimiter    = rateLimit({ windowMs:  1*60*1000, max: 60,  message: { error: 'Slow down!' } });
+const authLimiter    = rateLimit({ windowMs: 15*60*1000, max: 1000, message: { error: 'Too many auth attempts' } });
+const gameLimiter    = rateLimit({ windowMs:  1*60*1000, max: 500,  message: { error: 'Slow down!' } });
 const exportLimiter  = rateLimit({ windowMs:  1*60*1000, max: 20,  message: { error: 'Export rate limit' } });
 
 app.use(generalLimiter);
