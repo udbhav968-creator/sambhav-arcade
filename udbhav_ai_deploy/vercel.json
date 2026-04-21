@@ -1,0 +1,7 @@
+{
+  "version": 2,
+  "name": "udbhav-ai-platform",
+  "builds": [
+    { "src": "index.html", "use": "@vercel/static" }
+  ]
+}
